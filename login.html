@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Masuk | HIMAPTIKA</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Schibsted+Grotesk:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --accent: #fff112;
+        --text: #fffdf0;
+        --muted: rgba(255, 253, 240, 0.72);
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        overflow-x: hidden;
+        font-family: "Schibsted Grotesk", system-ui, sans-serif;
+        color: var(--text);
+        background: #0d0d0a;
+      }
+      #stage {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        perspective: 1200px;
+        pointer-events: none;
+        -webkit-mask-image: linear-gradient(
+          transparent,
+          #000 14%,
+          #000 86%,
+          transparent
+        );
+        mask-image: linear-gradient(
+          transparent,
+          #000 14%,
+          #000 86%,
+          transparent
+        );
+      }
+      #stage::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse 36% 52%,
+          rgba(13, 13, 10, 0.6),
+          transparent
+        );
+      }
+      #wall {
+        position: absolute;
+        left: -20%;
+        top: -20%;
+        width: 140%;
+        height: 140%;
+        display: flex;
+        gap: 16px;
+        transform: rotateX(10deg) rotateY(-20deg) rotateZ(5deg);
+      }
+      .col {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .track {
+        animation: flow var(--dur) linear infinite;
+      }
+      @keyframes flow {
+        from {
+          transform: translateY(-50%);
+        }
+        to {
+          transform: translateY(0);
+        }
+      }
+      .pic {
+        position: relative;
+        aspect-ratio: var(--ar);
+        margin-bottom: 16px;
+        overflow: hidden;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        background: linear-gradient(135deg, #6a6508, #2e2c04);
+      }
+      .pic img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .pic figcaption {
+        position: absolute;
+        inset: auto 0 0;
+        padding: 20px 10px 8px;
+        font-size: 12px;
+        font-weight: 700;
+        background: linear-gradient(transparent, rgba(13, 13, 10, 0.85));
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .track {
+          animation: none;
+        }
+      }
+      .panel {
+        position: relative;
+        width: 100%;
+        max-width: 400px;
+        padding: 28px;
+        border-radius: 20px;
+        background: rgba(30, 28, 6, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        -webkit-backdrop-filter: blur(20px);
+        backdrop-filter: blur(20px);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      }
+      .org {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .org img {
+        width: 52px;
+        height: 52px;
+        object-fit: cover;
+        border-radius: 12px;
+      }
+      .org strong {
+        display: block;
+        font:
+          700 18px "Bricolage Grotesque",
+          sans-serif;
+      }
+      .org span,
+      .hint,
+      .help {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      h1 {
+        font:
+          700 30px "Bricolage Grotesque",
+          sans-serif;
+        margin-bottom: 12px;
+      }
+      .tabs {
+        display: flex;
+        margin-bottom: 18px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+      }
+      .tabs button {
+        flex: 1;
+        height: 42px;
+        font: 700 15px inherit;
+        font-family: inherit;
+        color: var(--muted);
+        background: none;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        cursor: pointer;
+      }
+      .tabs button[aria-pressed="true"] {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 14px;
+      }
+      input {
+        display: block;
+        width: 100%;
+        height: 46px;
+        margin-top: 6px;
+        padding: 0 14px;
+        font: 400 16px inherit;
+        font-family: inherit;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 10px;
+      }
+      input:-webkit-autofill {
+        -webkit-text-fill-color: var(--text);
+        box-shadow: 0 0 0 100px #26240a inset;
+      }
+      input:focus-visible,
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .hint {
+        display: block;
+        margin-top: 6px;
+        font-weight: 400;
+      }
+      .submit {
+        width: 100%;
+        height: 48px;
+        font: 700 16px inherit;
+        font-family: inherit;
+        color: #14120a;
+        background: var(--accent);
+        border: 0;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .submit:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      .link {
+        margin: 12px 14px 0 0;
+        font: 700 14px inherit;
+        font-family: inherit;
+        color: var(--accent);
+        background: none;
+        border: 0;
+        cursor: pointer;
+      }
+      .message {
+        font-size: 14px;
+        line-height: 1.5;
+        padding: 10px 12px;
+        margin-bottom: 16px;
+        border-radius: 10px;
+        border-left: 4px solid #ff8a80;
+        background: rgba(200, 50, 40, 0.28);
+        color: #ffc4bf;
+      }
+      .message.ok {
+        border-color: var(--accent);
+        background: rgba(255, 241, 18, 0.14);
+        color: var(--text);
+      }
+      .help {
+        margin-top: 18px;
+        line-height: 1.5;
+      }
+      .help a {
+        color: var(--accent);
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage" aria-hidden="true"><div id="wall"></div></div>
+    <main class="panel">
+      <div class="org">
+        <img src="images/logo himaptika.png" alt="" />
+        <div>
+          <strong>HIMAPTIKA</strong
+          ><span>Pendidikan Matematika FKIP Untad</span>
+        </div>
+      </div>
+      <h1 id="title">Masuk</h1>
+      <div class="tabs">
+        <button type="button" id="tabLogin" aria-pressed="true">Masuk</button>
+        <button type="button" id="tabRegister" aria-pressed="false">
+          Daftar
+        </button>
+      </div>
+      <div id="message" class="message" role="alert" hidden></div>
+
+      <form id="loginForm" novalidate>
+        <label
+          >NIM atau email
+          <input id="nim" autocomplete="username" autocapitalize="none" />
+          <span class="hint"></span>
+        </label>
+        <label
+          >Password
+          <input
+            type="password"
+            id="password"
+            autocomplete="current-password"
+          />
+        </label>
+        <button class="submit" id="loginButton">Masuk</button>
+
+        <button type="button" class="link" id="forgot">Lupa password?</button>
+      </form>
+
+      <form id="registerForm" novalidate hidden>
+        <label>Nama lengkap <input id="regName" autocomplete="name" /></label>
+        <label>NIM <input id="regNim" placeholder="A23124080" /></label>
+        <label
+          >Email aktif <input type="email" id="regEmail" autocomplete="email"
+        /></label>
+        <label
+          >Password
+          <input type="password" id="regPassword" autocomplete="new-password" />
+          <span class="hint">Minimal 8 karakter.</span>
+        </label>
+        <button class="submit" id="registerButton">Daftar</button>
+      </form>
+      <form id="resetForm" novalidate hidden>
+        <label
+          >Password baru
+          <input type="password" id="newPassword" autocomplete="new-password" />
+          <span class="hint">Minimal 8 karakter.</span>
+        </label>
+        <button class="submit" id="resetButton">Simpan password</button>
+      </form>
+
+      <p class="help">
+        Ada kendala dengan akun?
+        <a
+          href="https://wa.me/6289529633835?text=Halo%2C%20saya%20butuh%20bantuan%20akun%20portal%20HIMAPTIKA."
+          target="_blank"
+          rel="noopener"
+          >Chat pengurus lewat WhatsApp</a
+        >.
+      </p>
+    </main>
+
+    <script>
+      (function () {
+        const FOTO = [
+          ["INTI", "Pengurus inti"],
+          ["Pemikat", "Divisi Pemikat"],
+          ["Akademik", "Divisi pelayanan akademik"],
+          ["kerohanian", "Divisi Kerohanian"],
+          ["Kewirausahaan", "Divisi Kewirausahaan"],
+          ["Event", "Divisi Event Organizer"],
+          ["adminfo", "Divisi Admeinfo"],
+          ["Humas", "Divisi Hubungan Masyarakat"],
+        ];
+        const RATIOS = ["3/4", "1/1", "4/3", "4/5"];
+        const n = innerWidth < 600 ? 3 : innerWidth < 1100 ? 5 : 7;
+        const need = n === 3 ? 10 : 8;
+        for (let c = 0; c < n; c++) {
+          let html = "";
+          for (let i = 0; i < need; i++) {
+            const [file, label] = FOTO[(c * 3 + i) % FOTO.length];
+            html += `<figure class="pic" style="--ar:${RATIOS[(c * 2 + i) % 4]}"><img src="images/${file}.jpg" alt="" onerror="this.remove()"><figcaption>${label}</figcaption></figure>`;
+          }
+          document
+            .getElementById("wall")
+            .insertAdjacentHTML(
+              "beforeend",
+              `<div class="col"><div class="track" style="--dur:${45 + ((c * 7) % 30)}s">${html + html}</div></div>`,
+            );
+        }
+      })();
+    </script>
+
+    <script type="module">
+      import { supabase } from "./supabase.js";
+
+      const $ = (id) => document.getElementById(id);
+      const errors = {
+        invalid_credentials: "NIM/email atau password salah.",
+        email_not_confirmed: "Email belum diverifikasi. Cek inbox atau spam.",
+        user_already_exists:
+          "Email ini sudah terdaftar. Coba masuk atau pakai Lupa password.",
+        weak_password: "Password terlalu lemah.",
+        same_password: "Password baru harus berbeda dari yang lama.",
+        user_banned: "Akun ini dinonaktifkan. Hubungi pengurus.",
+        over_request_rate_limit: "Terlalu banyak percobaan. Coba lagi nanti.",
+        over_email_send_rate_limit: "Terlalu banyak email. Coba lagi nanti.",
+      };
+
+      function show(text, ok = false) {
+        $("message").textContent = text;
+        $("message").className = "message" + (ok ? " ok" : "");
+        $("message").hidden = !text;
+      }
+      const fail = (e) => {
+        console.error(e);
+        show(errors[e.code] || "Gagal memproses. Coba lagi sebentar lagi.");
+      };
+
+      function view(name) {
+        $("loginForm").hidden = name !== "login";
+        $("registerForm").hidden = name !== "register";
+        $("resetForm").hidden = name !== "reset";
+        $("title").textContent = {
+          login: "Masuk",
+          register: "Daftar",
+          reset: "Password baru",
+        }[name];
+        $("tabLogin").setAttribute("aria-pressed", name === "login");
+        $("tabRegister").setAttribute("aria-pressed", name === "register");
+        show("");
+      }
+      $("tabLogin").onclick = () => view("login");
+      $("tabRegister").onclick = () => view("register");
+
+      // Muncul saat pengguna membuka link reset dari email.
+      supabase.auth.onAuthStateChange((event) => {
+        if (event === "PASSWORD_RECOVERY") view("reset");
+      });
+
+      $("toggle").onclick = () => {
+        const hidden = $("password").type === "password";
+        $("password").type = hidden ? "text" : "password";
+        $("toggle").textContent = hidden
+          ? "Sembunyikan password"
+          : "Lihat password";
+      };
+
+      async function run(button, task) {
+        const label = button.textContent;
+        show("");
+        button.disabled = true;
+        button.textContent = "Memproses…";
+        try {
+          await task();
+        } catch (e) {
+          fail(e);
+        }
+        button.disabled = false;
+        button.textContent = label;
+      }
+
+      $("loginForm").onsubmit = (event) => {
+        event.preventDefault();
+        const id = $("nim").value.trim().toLowerCase();
+        const password = $("password").value;
+        if (!id || !password) return show("Isi NIM/email dan password.");
+
+        run($("loginButton"), async () => {
+          const email = id.includes("@") ? id : `${id}@gmail.com`;
+          const { data, error } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+          });
+          if (error) throw error;
+
+          const { data: anggota, error: dbError } = await supabase
+            .from("anggota")
+            .select("aktif")
+            .eq("id", data.user.id)
+            .maybeSingle();
+          if (dbError || anggota?.aktif !== true) {
+            await supabase.auth.signOut();
+            if (dbError) throw dbError;
+            return show("Akunmu belum dikonfirmasi pengurus.");
+          }
+          location.href = "index.html";
+        });
+      };
+
+      $("registerForm").onsubmit = (event) => {
+        event.preventDefault();
+        const nama = $("regName").value.trim();
+        const nim = $("regNim").value.trim().toUpperCase();
+        const email = $("regEmail").value.trim().toLowerCase();
+        const password = $("regPassword").value;
+        if (!nama || !nim || !email)
+          return show("Lengkapi nama, NIM, dan email.");
+        if (password.length < 8) return show("Password minimal 8 karakter.");
+
+        run($("registerButton"), async () => {
+          // Baris di tabel anggota dibuat otomatis oleh trigger database.
+          const { error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              data: { nama, nim },
+              emailRedirectTo: location.origin + location.pathname,
+            },
+          });
+          if (error) throw error;
+          await supabase.auth.signOut();
+          $("registerForm").reset();
+          view("login");
+          show(
+            "Pendaftaran terkirim. Cek email untuk verifikasi, lalu tunggu konfirmasi pengurus.",
+            true,
+          );
+        });
+      };
+
+      $("forgot").onclick = async () => {
+        const email = $("nim").value.trim().toLowerCase();
+        if (!email.includes("@"))
+          return show(
+            "Isi email di kolom atas dulu. Akun lama (NIM) hubungi pengurus.",
+          );
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: location.origin + location.pathname,
+        });
+        if (error) return fail(error);
+        show(
+          "Jika email terdaftar, link reset sudah dikirim. Cek juga folder spam.",
+          true,
+        );
+      };
+
+      $("resetForm").onsubmit = (event) => {
+        event.preventDefault();
+        const password = $("newPassword").value;
+        if (password.length < 8) return show("Password minimal 8 karakter.");
+
+        run($("resetButton"), async () => {
+          const { error } = await supabase.auth.updateUser({ password });
+          if (error) throw error;
+          await supabase.auth.signOut();
+          $("resetForm").reset();
+          view("login");
+          show("Password diganti. Silakan masuk.", true);
+        });
+      };
+    </script>
+  </body>
+</html>
